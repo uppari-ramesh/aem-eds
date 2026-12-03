@@ -159,6 +159,17 @@ function decorateButtons(main) {
   });
 }
 
+function tagTargetZones(main) {
+  const hero = main.querySelector('.hero');
+  if (hero) hero.setAttribute('data-target-zone', 'hero');
+  const cards = main.querySelector('.cards');
+  if (cards) cards.setAttribute('data-target-zone', 'category-cards');
+  const cols = main.querySelector('.columns');
+  if (cols) cols.setAttribute('data-target-zone', 'trust-columns');
+  const highlight = main.querySelector('.section.highlight');
+  if (highlight) highlight.setAttribute('data-target-zone', 'welcome-banner');
+}
+
 /**
  * Decorates the main element.
  * @param {Element} main The main element
@@ -170,6 +181,7 @@ export function decorateMain(main) {
   decorateSections(main);
   decorateBlocks(main);
   decorateButtons(main);
+  tagTargetZones(main);
 }
 
 /**

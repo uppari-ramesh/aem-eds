@@ -1,0 +1,81 @@
+.ul-recs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.ul-rec-card {
+  border: 1px solid #eaeaec;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.ul-rec-media {
+  aspect-ratio: 4 / 3;
+  background: #f5f5f6;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.ul-rec-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ul-rec-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.ul-rec-brand {
+  font-size: 11px;
+  font-weight: 700;
+  color: #696e79;
+  text-transform: uppercase;
+}
+
+.ul-rec-title {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #282c3f;
+}
+
+.ul-rec-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  margin-bottom: 12px;
+  margin-top: auto;
+}
+
+.ul-rec-price span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ff905a;
+}
+
+.ul-rec-add {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #ff3f6c;
+  background: #fff;
+  color: #ff3f6c;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ul-rec-add:hover {
+  background: #ff3f6c;
+  color: #fff;
+}

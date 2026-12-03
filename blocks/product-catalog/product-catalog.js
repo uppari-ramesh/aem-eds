@@ -1,14 +1,10 @@
 import {
   addToCart,
   formatPrice,
-  toRelativePath,
+  parseCatalogRow,
+  recordProductView,
   updateNavBagCount,
 } from '../../scripts/commerce.js';
-
-function parsePriceValue(text) {
-  const cleaned = text.replace(/[^\d]/g, '');
-  return cleaned ? Number(cleaned) : 0;
-}
 
 function showToast(message, cartHref) {
   let toast = document.querySelector('.ul-toast');
@@ -30,60 +26,68 @@ function showToast(message, cartHref) {
   toast.hideTimer = setTimeout(() => toast.classList.remove('visible'), 3500);
 }
 
-function parseProductRow(row) {
-  const cols = [...row.children];
-  if (cols.length < 4) return null;
+function openQuickView(p, defaultSize, onAdd) {
+  recordProductView(p);
+  let modal = document.querySelector('.ul-qv-backdrop');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.className = 'ul-qv-backdrop';
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+    document.body.appendChild(modal);
+  }
 
-  const picture = cols[0].querySelector('picture') || cols[0].querySelector('img');
-  const imgEl = cols[0].querySelector('img');
-  const imgSrc = imgEl ? imgEl.getAttribute('src') : '';
+  let selectedSize = defaultSize;
+  modal.textContent = '';
+  const dialog = document.createElement('div');
+  dialog.className = 'ul-qv-dialog';
+  dialog.innerHTML = `
+    <button type="button" class="ul-qv-close" aria-label="Close">&times;</button>
+    <div class="ul-qv-media"><img src="${p.imgSrc}" alt="${p.name}"></div>
+    <div class="ul-qv-info">
+      <div class="ul-brand">${p.brand} · ${p.category}</div>
+      <h3>${p.name}</h3>
+      ${p.rating ? `<div class="ul-rating">${p.rating}</div>` : ''}
+      <p class="ul-desc">${p.desc}</p>
+      <div class="ul-price-row">
+        <span class="ul-price">${formatPrice(p.price)}</span>
+        ${p.mrp > p.price ? `<span class="ul-mrp">${formatPrice(p.mrp)}</span>` : ''}
+        ${p.discountLabel ? `<span class="ul-off-text">(${p.discountLabel})</span>` : ''}
+      </div>
+      <div class="ul-size-row"></div>
+      <button type="button" class="ul-add-btn">ADD TO BAG</button>
+    </div>
+  `;
 
-  const infoParas = [...cols[1].querySelectorAll('p')];
-  const titlePara = infoParas[0] ? infoParas[0].textContent.trim() : 'IndiShop Item';
-  const [brandPart, ...nameParts] = titlePara.split('—');
-  const brand = nameParts.length ? brandPart.trim() : 'IndiShop';
-  const name = nameParts.length ? nameParts.join('—').trim() : brandPart.trim();
+  const sizeRow = dialog.querySelector('.ul-size-row');
+  p.sizes.forEach((sz) => {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = `ul-size-pill${sz === selectedSize ? ' active' : ''}`;
+    pill.textContent = sz;
+    pill.addEventListener('click', () => {
+      selectedSize = sz;
+      sizeRow.querySelectorAll('.ul-size-pill').forEach((b) => b.classList.remove('active'));
+      pill.classList.add('active');
+    });
+    sizeRow.appendChild(pill);
+  });
 
-  const metaText = infoParas[1] ? infoParas[1].textContent.trim() : '';
-  const skuMatch = metaText.match(/SKU:\s*([A-Za-z0-9-]+)/i);
-  const catMatch = metaText.match(/Category:\s*([A-Za-z &]+)/i);
-  const sku = skuMatch ? skuMatch[1].trim() : `UL-${Math.random().toString(36).slice(2, 7)}`;
-  const category = catMatch ? catMatch[1].trim() : 'All';
-  const desc = infoParas[2] ? infoParas[2].textContent.trim() : '';
+  dialog.querySelector('.ul-qv-close').addEventListener('click', () => {
+    modal.classList.remove('open');
+  });
+  dialog.querySelector('.ul-add-btn').addEventListener('click', () => {
+    onAdd(selectedSize);
+    modal.classList.remove('open');
+  });
 
-  const priceParas = [...cols[2].querySelectorAll('p')];
-  const priceText = priceParas[0] ? priceParas[0].textContent : '';
-  const priceNumbers = priceText.match(/₹\s*[\d,]+/g) || [];
-  const price = parsePriceValue(priceNumbers[0] || priceText);
-  const mrp = priceNumbers[1] ? parsePriceValue(priceNumbers[1]) : price;
-  const discountMatch = priceText.match(/(\d+%\s*OFF)/i);
-  const discountLabel = discountMatch ? discountMatch[1].toUpperCase() : '';
-
-  const rawSizes = priceParas[1] ? priceParas[1].textContent : 'Sizes: One Size';
-  const sizesText = rawSizes.replace(/^Sizes:\s*/i, '');
-  const sizes = sizesText.split(',').map((s) => s.trim()).filter(Boolean);
-
-  const actionLink = cols[3].querySelector('a');
-  const cartHref = toRelativePath(actionLink ? actionLink.getAttribute('href') : '/cart');
-
-  return {
-    picture,
-    imgSrc,
-    brand,
-    name,
-    sku,
-    category,
-    desc,
-    price,
-    mrp,
-    discountLabel,
-    sizes,
-    cartHref,
-  };
+  modal.appendChild(dialog);
+  modal.classList.add('open');
 }
 
 export default function decorate(block) {
-  const products = [...block.children].map(parseProductRow).filter(Boolean);
+  const products = [...block.children].map(parseCatalogRow).filter(Boolean);
   const categories = ['All', ...new Set(products.map((p) => p.category))];
   const params = new URLSearchParams(window.location.search);
   const urlCat = params.get('cat') || 'All';
@@ -92,6 +96,7 @@ export default function decorate(block) {
     (c) => c.toLowerCase() === urlCat.toLowerCase(),
   ) || 'All';
 
+  block.setAttribute('data-target-zone', 'product-catalog');
   block.textContent = '';
 
   const filterBar = document.createElement('div');
@@ -115,6 +120,9 @@ export default function decorate(block) {
 
       const card = document.createElement('article');
       card.className = 'ul-product-card';
+      card.setAttribute('data-entity-id', p.sku);
+      card.setAttribute('data-entity-category', p.category);
+      card.setAttribute('data-entity-value', String(p.price));
 
       const media = document.createElement('div');
       media.className = 'ul-product-media';
@@ -124,6 +132,12 @@ export default function decorate(block) {
         badge.className = 'ul-discount-badge';
         badge.textContent = p.discountLabel;
         media.appendChild(badge);
+      }
+      if (p.tag) {
+        const tagEl = document.createElement('span');
+        tagEl.className = 'ul-tag-badge';
+        tagEl.textContent = p.tag;
+        media.appendChild(tagEl);
       }
 
       const body = document.createElement('div');
@@ -177,26 +191,41 @@ export default function decorate(block) {
         sizeRow.appendChild(pill);
       });
 
+      const handleAdd = (sz) => {
+        addToCart({
+          sku: p.sku,
+          brand: p.brand,
+          name: p.name,
+          category: p.category,
+          price: p.price,
+          mrp: p.mrp,
+          size: sz,
+          imgSrc: p.imgSrc,
+        });
+        showToast(`${p.brand} ${p.name} (${sz}) added to bag`, p.cartHref);
+      };
+
       const addBtn = document.createElement('button');
       addBtn.type = 'button';
       addBtn.className = 'ul-add-btn';
       addBtn.textContent = 'ADD TO BAG';
       addBtn.addEventListener('click', () => {
-        addToCart({
-          sku: p.sku,
-          brand: p.brand,
-          name: p.name,
-          price: p.price,
-          mrp: p.mrp,
-          size: selectedSize,
-          imgSrc: p.imgSrc,
-        });
+        handleAdd(selectedSize);
         addBtn.textContent = 'ADDED TO BAG ✓';
         setTimeout(() => { addBtn.textContent = 'ADD TO BAG'; }, 1200);
-        showToast(`${p.brand} ${p.name} (${selectedSize}) added to bag`, p.cartHref);
       });
 
-      body.append(brandEl, titleEl, descEl, priceRow, sizeRow, addBtn);
+      media.addEventListener('click', () => openQuickView(p, selectedSize, handleAdd));
+      titleEl.addEventListener('click', () => openQuickView(p, selectedSize, handleAdd));
+
+      body.append(brandEl, titleEl);
+      if (p.rating) {
+        const ratingEl = document.createElement('div');
+        ratingEl.className = 'ul-rating';
+        ratingEl.textContent = p.rating;
+        body.appendChild(ratingEl);
+      }
+      body.append(descEl, priceRow, sizeRow, addBtn);
       card.append(media, body);
       grid.appendChild(card);
     });

@@ -1,6 +1,7 @@
 import {
   clearCart,
   computeTotals,
+  emitCommerceEvent,
   formatPrice,
   getCart,
   parseKeyValueRows,
@@ -20,6 +21,7 @@ export default function decorate(block) {
 
   const cart = getCart();
   updateNavBagCount(cart);
+  block.setAttribute('data-target-zone', 'checkout-cod');
   block.textContent = '';
 
   if (!cart.length) {
@@ -35,6 +37,10 @@ export default function decorate(block) {
   }
 
   const totals = computeTotals(cart);
+  emitCommerceEvent('indishop:begin-checkout', {
+    total: totals.total,
+    itemCount: cart.reduce((s, i) => s + i.qty, 0),
+  });
   const itemCount = cart.reduce((s, i) => s + i.qty, 0);
   const itemsMarkup = cart.map((i) => (
     `<li><span>${i.brand} ${i.name} (${i.size}) &times; ${i.qty}</span>`
@@ -123,6 +129,12 @@ export default function decorate(block) {
       totals,
     };
     saveOrder(order);
+    emitCommerceEvent('indishop:purchase', {
+      orderId: order.orderId,
+      total: totals.total,
+      paymentMethod: order.paymentMethod,
+      items: cart.map((i) => ({ id: i.sku, price: i.price, qty: i.qty })),
+    });
     clearCart();
     window.location.href = confirmUrl;
   });

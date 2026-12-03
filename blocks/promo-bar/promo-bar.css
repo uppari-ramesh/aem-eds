@@ -1,0 +1,48 @@
+.promo-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #282c3f;
+  color: #fff;
+  font-size: 14px;
+}
+
+.promo-bar-badge {
+  background: #ff3f6c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.6px;
+}
+
+.promo-bar-text {
+  font-weight: 500;
+}
+
+.promo-bar-code {
+  border: 1px dashed #ff905a;
+  background: rgb(255 255 255 / 8%);
+  color: #ffd166;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.promo-bar-cta {
+  color: #ff90a8;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.promo-bar-cta:hover {
+  color: #fff;
+  text-decoration: underline;
+}
