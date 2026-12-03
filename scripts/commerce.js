@@ -21,7 +21,12 @@ export function getCartCount(cart = getCart()) {
 export function updateNavBagCount(cart = getCart()) {
   const count = getCartCount(cart);
   document.querySelectorAll('header a[href$="/cart"]').forEach((link) => {
-    link.textContent = `Bag (${count})`;
+    const label = link.querySelector('.ul-bag-text');
+    if (label) {
+      label.textContent = `Bag (${count})`;
+    } else {
+      link.textContent = `Bag (${count})`;
+    }
   });
 }
 

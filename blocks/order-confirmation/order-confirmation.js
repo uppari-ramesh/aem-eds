@@ -10,7 +10,7 @@ export default function decorate(block) {
   const cfg = parseKeyValueRows(block);
   const symbol = cfg['currency symbol'] || '₹';
   const heading = cfg.heading || 'Order Placed Successfully!';
-  const subheading = cfg.subheading || 'Thank you for shopping with UrbanLoom.';
+  const subheading = cfg.subheading || 'Thank you for shopping with IndiShop.';
   const eta = cfg['delivery estimate'] || 'Estimated delivery in 3–5 business days';
   const continueUrl = toRelativePath(cfg['continue shopping url'] || '/products');
 

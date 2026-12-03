@@ -2,8 +2,11 @@
 header .nav-wrapper {
   background-color: var(--background-color);
   width: 100%;
-  z-index: 2;
+  z-index: 100;
   position: fixed;
+  top: 0;
+  left: 0;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 5%);
 }
 
 header nav {
@@ -32,14 +35,15 @@ header nav[aria-expanded='true'] {
 
 @media (width >= 900px) {
   header .nav-wrapper {
-    position: relative;
+    position: sticky;
+    top: 0;
   }
 
   header nav {
     display: flex;
     justify-content: space-between;
-    gap: 0 32px;
-    max-width: 1264px;
+    gap: 0 28px;
+    max-width: 1280px;
     padding: 0 32px;
   }
 }
@@ -137,10 +141,42 @@ header nav[aria-expanded='true'] .nav-hamburger-icon::after {
 /* brand */
 header .nav-brand {
   grid-area: brand;
-  flex-basis: 128px;
+  flex: 0 0 auto;
   font-size: var(--heading-font-size-s);
   font-weight: 700;
   line-height: 1;
+}
+
+header .nav-brand a.indishop-logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+header .indishop-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ff3f6c 0%, #ff7a59 100%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+header .indishop-wordmark {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: #282c3f;
+}
+
+header .indishop-wordmark span {
+  color: #ff3f6c;
 }
 
 header nav .nav-brand img {
@@ -270,4 +306,82 @@ header nav .nav-sections .nav-drop > button[aria-expanded='false'] + ul {
 /* tools */
 header nav .nav-tools {
   grid-area: tools;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+header nav .indishop-search {
+  display: none;
+  align-items: center;
+  background: #f5f5f6;
+  border: 1px solid #f5f5f6;
+  border-radius: 6px;
+  padding: 0 10px;
+  height: 40px;
+  width: 280px;
+}
+
+header nav .indishop-search:focus-within {
+  background: #fff;
+  border-color: #d4d5d9;
+}
+
+header nav .indishop-search input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: #282c3f;
+  outline: none;
+}
+
+header nav .indishop-search button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 14px;
+}
+
+header nav a.indishop-bag-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #fff0f4;
+  color: #ff3f6c;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+header nav a.indishop-bag-link:hover {
+  background: #ff3f6c;
+  color: #fff;
+  text-decoration: none;
+}
+
+@media (width >= 900px) {
+  header nav .indishop-search {
+    display: flex;
+  }
+
+  header nav .nav-sections ul > li > a {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    padding: 24px 0;
+    border-bottom: 3px solid transparent;
+    text-decoration: none;
+  }
+
+  header nav .nav-sections ul > li > a:hover {
+    color: #ff3f6c;
+    border-bottom-color: #ff3f6c;
+    text-decoration: none;
+  }
 }

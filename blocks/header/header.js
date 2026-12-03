@@ -96,6 +96,7 @@ export default async function decorate(block) {
   const navMeta = getMetadata('nav');
   const navPath = navMeta ? new URL(navMeta, window.location).pathname : '/nav';
   const fragment = await loadFragment(navPath);
+  if (!fragment) return;
 
   // decorate nav DOM
   block.textContent = '';
@@ -110,10 +111,17 @@ export default async function decorate(block) {
   });
 
   const navBrand = nav.querySelector('.nav-brand');
-  const brandLink = navBrand.querySelector('.button');
-  if (brandLink) {
-    brandLink.className = '';
-    brandLink.closest('.button-container').className = '';
+  if (navBrand) {
+    const brandLink = navBrand.querySelector('.button, a');
+    if (brandLink) {
+      brandLink.className = 'indishop-logo-link';
+      brandLink.href = '/';
+      brandLink.setAttribute('aria-label', 'IndiShop Home');
+      const wrap = brandLink.closest('.button-wrapper, .button-container');
+      if (wrap) wrap.className = 'nav-brand-wrap';
+      brandLink.innerHTML = '<span class="indishop-mark" aria-hidden="true">IS</span>'
+        + '<span class="indishop-wordmark">Indi<span>Shop</span></span>';
+    }
   }
 
   const navSections = nav.querySelector('.nav-sections');
@@ -153,6 +161,35 @@ export default async function decorate(block) {
   // prevent mobile nav behavior on window resize
   toggleMenu(nav, navSections, isDesktop.matches);
   isDesktop.addEventListener('change', () => toggleMenu(nav, navSections, isDesktop.matches));
+
+  const navTools = nav.querySelector('.nav-tools');
+  if (navTools) {
+    const searchForm = document.createElement('form');
+    searchForm.className = 'indishop-search';
+    searchForm.setAttribute('role', 'search');
+    const currentQ = new URLSearchParams(window.location.search).get('q') || '';
+    searchForm.innerHTML = '<input type="search" name="q"'
+      + ' placeholder="Search for products, brands and more"'
+      + ' aria-label="Search products">'
+      + '<button type="submit" aria-label="Search">&#128269;</button>';
+    const input = searchForm.querySelector('input');
+    input.value = currentQ;
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      window.location.href = q ? `/products?q=${encodeURIComponent(q)}` : '/products';
+    });
+
+    const bagLink = navTools.querySelector('a[href$="/cart"]');
+    if (bagLink) {
+      bagLink.className = 'indishop-bag-link';
+      const wrap = bagLink.closest('.button-wrapper, .button-container');
+      if (wrap) wrap.className = 'nav-bag-wrap';
+      bagLink.innerHTML = '<span class="ul-bag-icon" aria-hidden="true">&#128717;</span>'
+        + '<span class="ul-bag-text">Bag (0)</span>';
+    }
+    navTools.prepend(searchForm);
+  }
 
   const navWrapper = document.createElement('div');
   navWrapper.className = 'nav-wrapper';

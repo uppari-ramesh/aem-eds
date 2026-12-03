@@ -39,9 +39,9 @@ function parseProductRow(row) {
   const imgSrc = imgEl ? imgEl.getAttribute('src') : '';
 
   const infoParas = [...cols[1].querySelectorAll('p')];
-  const titlePara = infoParas[0] ? infoParas[0].textContent.trim() : 'UrbanLoom Item';
+  const titlePara = infoParas[0] ? infoParas[0].textContent.trim() : 'IndiShop Item';
   const [brandPart, ...nameParts] = titlePara.split('—');
-  const brand = nameParts.length ? brandPart.trim() : 'UrbanLoom';
+  const brand = nameParts.length ? brandPart.trim() : 'IndiShop';
   const name = nameParts.length ? nameParts.join('—').trim() : brandPart.trim();
 
   const metaText = infoParas[1] ? infoParas[1].textContent.trim() : '';
@@ -85,7 +85,9 @@ function parseProductRow(row) {
 export default function decorate(block) {
   const products = [...block.children].map(parseProductRow).filter(Boolean);
   const categories = ['All', ...new Set(products.map((p) => p.category))];
-  const urlCat = new URLSearchParams(window.location.search).get('cat') || 'All';
+  const params = new URLSearchParams(window.location.search);
+  const urlCat = params.get('cat') || 'All';
+  let searchQ = (params.get('q') || '').trim();
   let activeCategory = categories.find(
     (c) => c.toLowerCase() === urlCat.toLowerCase(),
   ) || 'All';
@@ -100,9 +102,13 @@ export default function decorate(block) {
 
   function renderProducts() {
     grid.textContent = '';
-    const filtered = activeCategory === 'All'
+    const byCat = activeCategory === 'All'
       ? products
       : products.filter((p) => p.category.toLowerCase() === activeCategory.toLowerCase());
+    const filtered = !searchQ
+      ? byCat
+      : byCat.filter((p) => `${p.brand} ${p.name} ${p.category} ${p.desc}`
+        .toLowerCase().includes(searchQ.toLowerCase()));
 
     filtered.forEach((p) => {
       let selectedSize = p.sizes[0] || 'One Size';
@@ -209,6 +215,19 @@ export default function decorate(block) {
     });
     filterBar.appendChild(chip);
   });
+
+  if (searchQ) {
+    const clearChip = document.createElement('button');
+    clearChip.type = 'button';
+    clearChip.className = 'ul-filter-chip active';
+    clearChip.textContent = `Search: "${searchQ}" ×`;
+    clearChip.addEventListener('click', () => {
+      searchQ = '';
+      clearChip.remove();
+      renderProducts();
+    });
+    filterBar.appendChild(clearChip);
+  }
 
   block.append(filterBar, grid);
   renderProducts();
