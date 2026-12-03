@@ -1,0 +1,149 @@
+.ul-checkout-layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (width <= 820px) {
+  .ul-checkout-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ul-checkout-card,
+.ul-checkout-summary {
+  border: 1px solid #eaeaec;
+  border-radius: 6px;
+  padding: 20px;
+  background: #fff;
+  margin-bottom: 20px;
+}
+
+.ul-checkout-card h3,
+.ul-checkout-summary h3 {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: #282c3f;
+}
+
+.ul-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.ul-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #535766;
+}
+
+.ul-form-grid .ul-span-2 {
+  grid-column: span 2;
+}
+
+.ul-form-grid input {
+  padding: 10px 12px;
+  border: 1px solid #d4d5d9;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.ul-cod-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 2px solid #ff3f6c;
+  border-radius: 6px;
+  background: #fff5f8;
+  cursor: pointer;
+}
+
+.ul-cod-option input {
+  margin-top: 4px;
+  accent-color: #ff3f6c;
+}
+
+.ul-cod-option p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #535766;
+}
+
+.ul-mini-items {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.ul-mini-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ul-summary-line,
+.ul-summary-total {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.ul-summary-total {
+  font-size: 17px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 14px 0 18px;
+}
+
+.ul-green {
+  color: #03a685;
+  font-weight: 600;
+}
+
+.ul-submit-cod-btn,
+.ul-primary-link {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  padding: 14px 16px;
+  background: #ff3f6c;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ul-submit-cod-btn:hover,
+.ul-primary-link:hover {
+  background: #e62e5c;
+  color: #fff;
+  text-decoration: none;
+}
+
+.ul-checkout-empty {
+  text-align: center;
+  padding: 40px 20px;
+  border: 1px dashed #d4d5d9;
+  border-radius: 8px;
+}
+
+.ul-checkout-empty .ul-primary-link {
+  max-width: 260px;
+  margin: 16px auto 0;
+}

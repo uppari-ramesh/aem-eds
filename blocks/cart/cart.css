@@ -1,0 +1,147 @@
+.ul-cart-layout {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (width <= 820px) {
+  .ul-cart-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ul-cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ul-cart-item {
+  display: grid;
+  grid-template-columns: 100px 1fr auto;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #eaeaec;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.ul-cart-thumb {
+  width: 100px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #f5f5f6;
+}
+
+.ul-cart-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #282c3f;
+  margin: 4px 0;
+}
+
+.ul-cart-meta {
+  font-size: 13px;
+  color: #535766;
+  margin-bottom: 12px;
+}
+
+.ul-qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ul-qty-controls button {
+  border: 1px solid #d4d5d9;
+  background: #fff;
+  color: #282c3f;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ul-qty-controls .ul-remove-btn {
+  margin-left: 8px;
+  border: none;
+  color: #ff3f6c;
+  font-size: 12px;
+}
+
+.ul-cart-price {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ul-cart-summary {
+  border: 1px solid #eaeaec;
+  border-radius: 6px;
+  padding: 20px;
+  background: #fff;
+}
+
+.ul-cart-summary h3 {
+  margin: 0 0 16px;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  color: #535766;
+}
+
+.ul-summary-line,
+.ul-summary-total {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.ul-summary-total {
+  font-size: 17px;
+  font-weight: 700;
+  color: #282c3f;
+  margin: 14px 0 18px;
+}
+
+.ul-green {
+  color: #03a685;
+  font-weight: 600;
+}
+
+.ul-place-order-btn,
+.ul-primary-link {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  padding: 13px 16px;
+  background: #ff3f6c;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  border-radius: 4px;
+  letter-spacing: 0.6px;
+}
+
+.ul-place-order-btn:hover,
+.ul-primary-link:hover {
+  background: #e62e5c;
+  color: #fff;
+  text-decoration: none;
+}
+
+.ul-empty-bag {
+  text-align: center;
+  padding: 48px 20px;
+  border: 1px dashed #d4d5d9;
+  border-radius: 8px;
+}
+
+.ul-empty-bag .ul-primary-link {
+  max-width: 280px;
+  margin: 16px auto 0;
+}

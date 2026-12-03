@@ -1,4 +1,5 @@
 import { getMetadata } from '../../scripts/aem.js';
+import { updateNavBagCount } from '../../scripts/commerce.js';
 import { loadFragment } from '../fragment/fragment.js';
 
 // media query match that indicates mobile/tablet width
@@ -157,4 +158,5 @@ export default async function decorate(block) {
   navWrapper.className = 'nav-wrapper';
   navWrapper.append(nav);
   block.append(navWrapper);
+  updateNavBagCount();
 }

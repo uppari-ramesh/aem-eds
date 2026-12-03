@@ -1,0 +1,80 @@
+.ul-confirm-card {
+  max-width: 680px;
+  margin: 16px auto;
+  padding: 28px;
+  border: 1px solid #eaeaec;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ul-confirm-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e6f7f2;
+  color: #03a685;
+  font-weight: 700;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.ul-confirm-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+  padding: 16px;
+  background: #f9fafb;
+  border-radius: 6px;
+}
+
+.ul-confirm-meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+
+.ul-confirm-meta span {
+  color: #696e79;
+}
+
+.ul-confirm-address {
+  margin-bottom: 18px;
+  font-size: 14px;
+  color: #282c3f;
+}
+
+.ul-confirm-items {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  border-top: 1px solid #eaeaec;
+}
+
+.ul-confirm-items li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #eaeaec;
+  font-size: 14px;
+}
+
+.ul-confirm-card .ul-primary-link {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  padding: 13px 16px;
+  background: #ff3f6c;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+.ul-confirm-card .ul-primary-link:hover {
+  background: #e62e5c;
+  color: #fff;
+  text-decoration: none;
+}
