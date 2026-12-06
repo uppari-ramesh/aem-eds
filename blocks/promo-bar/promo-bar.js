@@ -28,12 +28,14 @@ export default function decorate(block) {
     const codeBtn = document.createElement('button');
     codeBtn.type = 'button';
     codeBtn.className = 'promo-bar-code';
+    codeBtn.dataset.code = code;
     codeBtn.textContent = `CODE: ${code}`;
     codeBtn.title = 'Click to copy coupon code';
     codeBtn.addEventListener('click', () => {
-      if (navigator.clipboard) navigator.clipboard.writeText(code);
-      codeBtn.textContent = `COPIED: ${code} ✓`;
-      setTimeout(() => { codeBtn.textContent = `CODE: ${code}`; }, 1500);
+      const activeCode = codeBtn.dataset.code || code;
+      if (navigator.clipboard) navigator.clipboard.writeText(activeCode);
+      codeBtn.textContent = `COPIED: ${activeCode} ✓`;
+      setTimeout(() => { codeBtn.textContent = `CODE: ${activeCode}`; }, 1500);
     });
     bar.appendChild(codeBtn);
   }

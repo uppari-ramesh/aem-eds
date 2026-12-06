@@ -89,23 +89,76 @@ function buildPageTargetParams() {
   };
 }
 
-function applyScopeProposition(scope, items) {
-  if (!items || !items.length) return;
-  const zone = document.querySelector(`[data-target-scope="${scope}"]`);
-  if (!zone) return;
-  const first = items[0];
-  const content = first?.data?.content;
-  if (typeof content === 'string' && content.trim()) {
-    zone.innerHTML = content;
-  } else if (first?.data && scope === 'indishop-promo-bar') {
-    const { badge, message, code } = first.data;
-    const badgeEl = zone.querySelector('.promo-bar-badge');
-    const msgEl = zone.querySelector('.promo-bar-text');
-    const codeEl = zone.querySelector('.promo-bar-code');
-    if (badge && badgeEl) badgeEl.textContent = badge;
-    if (message && msgEl) msgEl.textContent = message;
-    if (code && codeEl) codeEl.textContent = `CODE: ${code}`;
+function parseJsonOffer(raw) {
+  if (raw && typeof raw === 'object') return raw;
+  if (typeof raw === 'string' && raw.trim().startsWith('{')) {
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
   }
+  return null;
+}
+
+function applyPromoJson(zone, offer) {
+  const {
+    badge,
+    message,
+    code,
+    ctaText,
+    ctaHref,
+  } = offer;
+  const badgeEl = zone.querySelector('.promo-bar-badge');
+  const msgEl = zone.querySelector('.promo-bar-text');
+  const codeEl = zone.querySelector('.promo-bar-code');
+  const ctaEl = zone.querySelector('.promo-bar-cta');
+  if (badge && badgeEl) badgeEl.textContent = badge;
+  if (message && msgEl) msgEl.textContent = message;
+  if (code && codeEl) {
+    codeEl.dataset.code = code;
+    codeEl.textContent = `CODE: ${code}`;
+  }
+  if (ctaText && ctaEl) ctaEl.textContent = ctaText;
+  if (ctaHref && ctaEl) ctaEl.href = ctaHref;
+}
+
+function applyScopeProposition(prop) {
+  const { scope, items } = prop;
+  if (!items || !items.length) return false;
+  const zone = document.querySelector(`[data-target-scope="${scope}"]`);
+  if (!zone) return false;
+  const first = items[0];
+  const rawContent = first?.data?.content ?? first?.data;
+  const jsonOffer = parseJsonOffer(rawContent);
+
+  if (jsonOffer && scope === 'indishop-promo-bar') {
+    applyPromoJson(zone, jsonOffer);
+    return true;
+  }
+  if (typeof rawContent === 'string' && rawContent.trim()) {
+    zone.innerHTML = rawContent;
+    return true;
+  }
+  return false;
+}
+
+function sendDisplayNotification(displayedProps) {
+  if (!displayedProps.length || !window.alloy) return;
+  window.alloy('sendEvent', {
+    xdm: {
+      eventType: 'decisioning.propositionDisplay',
+      _experience: {
+        decisioning: {
+          propositions: displayedProps.map((p) => ({
+            id: p.id,
+            scope: p.scope,
+            scopeDetails: p.scopeDetails,
+          })),
+        },
+      },
+    },
+  });
 }
 
 function attachCommerceTargetEvents() {
@@ -201,11 +254,13 @@ export async function renderTargetDecisions() {
     });
 
     const propositions = result?.propositions || [];
+    const displayed = [];
     propositions.forEach((prop) => {
       if (['indishop-promo-bar', 'indishop-recs'].includes(prop.scope)) {
-        applyScopeProposition(prop.scope, prop.items);
+        if (applyScopeProposition(prop)) displayed.push(prop);
       }
     });
+    sendDisplayNotification(displayed);
     window.dispatchEvent(new CustomEvent('indishop:target-rendered', { detail: { propositions } }));
   } catch (err) {
     // eslint-disable-next-line no-console
