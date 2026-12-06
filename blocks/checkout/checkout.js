@@ -127,14 +127,9 @@ export default function decorate(block) {
       address: data,
       items: cart,
       totals,
+      tracked: false,
     };
     saveOrder(order);
-    emitCommerceEvent('indishop:purchase', {
-      orderId: order.orderId,
-      total: totals.total,
-      paymentMethod: order.paymentMethod,
-      items: cart.map((i) => ({ id: i.sku, price: i.price, qty: i.qty })),
-    });
     clearCart();
     window.location.href = confirmUrl;
   });

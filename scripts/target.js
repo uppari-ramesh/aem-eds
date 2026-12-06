@@ -1,4 +1,11 @@
-import { getCart, getCartCount, getViewedProducts } from './commerce.js';
+import {
+  emitCommerceEvent,
+  getCart,
+  getCartCount,
+  getLastOrder,
+  getViewedProducts,
+  saveOrder,
+} from './commerce.js';
 
 const ALLOY_URL = 'https://cdn1.adoberesources.net/alloy/2.26.0/alloy.min.js';
 const DATASTREAM_ID = 'c753be21-2d8c-4527-bbd8-b8f308ec4ac6';
@@ -215,21 +222,51 @@ function attachCommerceTargetEvents() {
   window.addEventListener('indishop:purchase', (e) => {
     if (!window.alloy) return;
     const detail = e.detail || {};
-    const skus = (detail.items || []).map((i) => i.id).join(',');
+    const items = detail.items || [];
     window.alloy('sendEvent', {
       decisionScopes: ['orderConfirmPage'],
-      xdm: { eventType: 'commerce.purchases' },
+      xdm: {
+        eventType: 'commerce.purchases',
+        commerce: {
+          order: {
+            id: detail.orderId || '',
+            priceTotal: Number(detail.total || 0),
+            currencyCode: 'INR',
+          },
+          purchases: { value: 1 },
+        },
+        productListItems: items.map((i) => ({
+          SKU: i.sku || i.id,
+          name: i.name || '',
+          priceTotal: Number(i.price || 0) * Number(i.qty || 1),
+          quantity: Number(i.qty || 1),
+        })),
+      },
       data: {
         __adobe: {
           target: {
             orderId: detail.orderId || '',
             orderTotal: String(detail.total || 0),
-            productPurchasedId: skus,
+            productPurchasedId: items.map((i) => i.sku || i.id).join(','),
             paymentMethod: detail.paymentMethod || 'COD',
           },
         },
       },
     });
+  });
+}
+
+function trackPendingOrderOnConfirmation() {
+  if (!window.location.pathname.includes('/order-confirmation')) return;
+  const order = getLastOrder();
+  if (!order || order.tracked) return;
+  order.tracked = true;
+  saveOrder(order);
+  emitCommerceEvent('indishop:purchase', {
+    orderId: order.orderId,
+    total: order.totals?.total || 0,
+    paymentMethod: order.paymentMethod || 'Cash on Delivery (COD)',
+    items: order.items || [],
   });
 }
 
@@ -261,6 +298,7 @@ export async function renderTargetDecisions() {
       }
     });
     sendDisplayNotification(displayed);
+    trackPendingOrderOnConfirmation();
     window.dispatchEvent(new CustomEvent('indishop:target-rendered', { detail: { propositions } }));
   } catch (err) {
     // eslint-disable-next-line no-console
